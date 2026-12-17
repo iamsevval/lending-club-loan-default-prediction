@@ -1,0 +1,52 @@
+
+from pathlib import Path
+
+# Projenin ana dizini
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Veri klasörleri
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
+
+# Orijinal veri seti
+RAW_DATA_PATH = RAW_DIR / "accepted_2007_to_2018Q4.csv.gz"
+
+# Sonuç klasörleri
+RESULTS_DIR = PROJECT_ROOT / "results"
+FIGURES_DIR = RESULTS_DIR / "figures"
+TABLES_DIR = RESULTS_DIR / "tables"
+MODELS_DIR = RESULTS_DIR / "models"
+
+# Rapor klasörü
+REPORTS_DIR = PROJECT_ROOT / "reports"
+
+# Notebook klasörü
+NOTEBOOK_DIR = (
+    PROJECT_ROOT
+    / "notebooks"
+    / "Zeynep_Ekinci_23040301108_LendingClub_FET445"
+)
+
+# Genel ayarlar
+RANDOM_STATE = 42
+CHUNK_SIZE = 100_000
+
+# Hedef değişken
+TARGET_COLUMN = "loan_status"
+
+# Temizleme ayarları
+START_YEAR = 2013
+END_YEAR = 2015
+
+# Hedef sınıf eşleştirmesi
+TARGET_MAPPING = {
+    "Fully Paid": 0,
+    "Does not meet the credit policy. Status:Fully Paid": 0,
+    "Charged Off": 1,
+    "Does not meet the credit policy. Status:Charged Off": 1,
+    "Default": 1
+}
+
+# Temizlenmiş veri dosyası
+PROCESSED_DATA_PATH = PROCESSED_DIR / "lending_club_cleaned.csv"
