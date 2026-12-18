@@ -1,5 +1,5 @@
-
 from pathlib import Path
+from sklearn.model_selection import StratifiedKFold
 
 # Projenin ana dizini
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -49,4 +49,14 @@ TARGET_MAPPING = {
 }
 
 # Temizlenmiş veri dosyası
-PROCESSED_DATA_PATH = PROCESSED_DIR / "lending_club_cleaned.csv"
+PROCESSED_DATA_PATH = PROCESSED_DIR / "lending_club_cleaned.csv.gz"
+
+# Zamansal bölme ve örnekleme
+VAL_START = "2014-10-01"
+TEST_START = "2015-01-01"
+TRAIN_SAMPLE_SIZE = 150_000
+KNN_SAMPLE_SIZE = 50_000
+SPLIT_IDX_PATH = DATA_DIR / "split_idx.npz"
+
+# Çapraz doğrulama
+CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
