@@ -48,15 +48,25 @@ TARGET_MAPPING = {
     "Default": 1
 }
 
-# Temizlenmiş veri dosyası
+# Temizlenmiş ve örneklenmiş veri dosyaları
 PROCESSED_DATA_PATH = PROCESSED_DIR / "lending_club_cleaned.csv.gz"
+SAMPLED_DATA_PATH = PROCESSED_DIR / "lending_club_sampled.csv"
 
-# Zamansal bölme ve örnekleme
+# Ana bölme (%80/10/10 katmanlı rastgele bölme - 300.000 örneklem)
+SAMPLE_SIZE = 300_000
+KNN_SAMPLE_SIZE = 50_000
+SPLIT_IDX_PATH = DATA_DIR / "split_idx.npz"
+
+# Zamansal duyarlılık analizi bölmesi (2013-Eylül 2014 train -> 2015 test)
+TEMPORAL_SPLIT_IDX_PATH = DATA_DIR / "split_idx_temporal.npz"
+
+# Eski zamansal bölme ayarları (src/split.py geriye dönük uyumluluğu için korunuyor)
 VAL_START = "2014-10-01"
 TEST_START = "2015-01-01"
 TRAIN_SAMPLE_SIZE = 150_000
-KNN_SAMPLE_SIZE = 50_000
-SPLIT_IDX_PATH = DATA_DIR / "split_idx.npz"
+
+# Ortak birincil ve ikincil değerlendirme ölçütleri (pozitif sınıf = Charged Off / 1)
+CORE_METRICS = ("pr_auc", "roc_auc", "f1", "recall")
 
 # Çapraz doğrulama
 CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)

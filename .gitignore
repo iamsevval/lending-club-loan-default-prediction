@@ -1,12 +1,28 @@
-@"
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Jupyter
 .ipynb_checkpoints/
 
+# Raw data - do not upload
 data/raw/*
-data/processed/*.csv
 
-results/models/*
-"@ | Set-Content .gitignore
+# Processed data - upload only the sampled dataset
+data/processed/*.csv
+data/processed/*.csv.gz
+
+# Results and backups
+results/
+results_old_split_backup/
+
+# Large files - allow required split files
+*.npz
+!data/split_idx.npz
+!data/split_idx_temporal.npz
+
+*.pkl
+*.joblib

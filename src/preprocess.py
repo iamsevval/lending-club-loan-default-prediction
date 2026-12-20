@@ -48,3 +48,35 @@ def build_preprocessor(X, scaler="standard", fill_value=None):
         remainder="drop",
         sparse_threshold=1.0,
     )
+
+
+def build_hgb_preprocessor(X):
+    """
+    HistGradientBoostingClassifier için ön işleyici.
+    Sayısal eksikler NaN olarak korunur (HGB eksik değerleri doğal olarak işler),
+    kategorik eksikler en sık değerle doldurulup yoğun one-hot kodlanır.
+    """
+    numeric_features = X.select_dtypes(include=["number"]).columns.tolist()
+    categorical_features = [c for c in X.columns if c not in numeric_features]
+
+    categorical_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("encoder", OneHotEncoder(
+            handle_unknown="ignore",
+            min_frequency=20,
+            sparse_output=False,
+        )),
+    ])
+
+    return ColumnTransformer(
+        transformers=[
+            ("num", "passthrough", numeric_features),
+            ("cat", categorical_pipeline, categorical_features),
+        ],
+        remainder="drop",
+    )
+
+
+def to_dense(X):
+    """Sparse matrisi yoğun NumPy dizisine dönüştürür (GaussianNB için)."""
+    return X.toarray() if hasattr(X, "toarray") else X

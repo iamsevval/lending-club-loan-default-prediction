@@ -4,6 +4,7 @@ scikit-learn
 scipy
 matplotlib
 seaborn
+imbalanced-learn
 jupyter
 notebook
 ipykernel

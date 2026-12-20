@@ -4,33 +4,68 @@
 
 This project aims to predict whether a Lending Club loan will be fully repaid or charged off using historical loan and borrower information.
 
-Developed as part of the **FET445 Data Mining course**, the project focuses on data exploration, data cleaning, feature engineering, classification, and model evaluation.
+Developed as part of the **FET445 Data Mining course**, the project covers data exploration, leakage-free data cleaning, feature engineering, imbalanced classification, hyperparameter tuning, final test evaluation, and a temporal sensitivity analysis.
 
 ## Dataset
 
 - **Source:** [Lending Club Accepted Loans – Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club)
-- **Original period:** 2007–2018
-- **Selected period:** 2013–2015
-- **Processed records:** 733,453
-- **Features:** 75
-- **Target variable:** 1 (`target`)
-- **Total columns:** 76
+- **Original period:** 2007–2018 (2,260,701 rows, 151 columns)
+- **Selected period:** 2013–2015 resolved loans (733,453 rows, 76 columns)
+- **Working sample:** 300,000 rows (`data/processed/lending_club_sampled.csv`, stratified by `issue_year` and `target`, `random_state=42`)
+- **Modeling features:** 71 (after dropping `target`, `issue_year`, `issue_d`, `earliest_cr_line`, `policy_code`, `disbursement_method`, `funded_amnt`, `zip_code`, and adding `issue_month`, `credit_history_months`)
 - **License:** CC0 1.0 Public Domain
 
-The processed dataset is provided as a compressed CSV file
-(`data/processed/lending_club_cleaned.csv.gz`) so that team members
-can work with the same cleaned data.
+## Target Variable
 
-## Project Objective
+| Value | Meaning | Share (300k sample) |
+|---|---|---:|
+| 0 | Fully Paid | 81.19% |
+| 1 | Charged Off / Default (positive class) | 18.81% |
 
-The target variable is `target`:
+## Data Splits
 
-| Value | Meaning |
-|---|---|
-| 0 | Fully Paid |
-| 1 | Charged Off / Default |
+### 1. Primary Split (`data/split_idx.npz`)
+Stratified random split (80% / 10% / 10%, stratified on `issue_year + target`, `seed=42`):
 
-The objective is to compare different classification algorithms and identify models that can predict loan default risk effectively.
+| Split | Records | Default Rate |
+|---|---:|---:|
+| Train | 240,000 | 18.81% |
+| Validation | 30,000 | 18.81% |
+| Test (held-out) | 30,000 | 18.81% |
+| KNN subset (from train) | 50,000 | 18.71% |
+
+### 2. Temporal Sensitivity Split (`data/split_idx_temporal.npz`)
+Used **only** for sensitivity analysis — selected configurations (fixed hyperparameters) are retrained from scratch on 2013–Sep 2014 and evaluated once on 2015 (never reusing models trained on the random split, since 122,887 of the 2015 records overlap with random `train_idx`):
+
+| Split | Period | Records | Default Rate |
+|---|---|---:|---:|
+| Train | Jan 2013 – Sep 2014 | 118,452 | 16.98% |
+| Test | Jan 2015 – Dec 2015 | 153,608 | 20.19% |
+
+*(Oct–Dec 2014, 27,940 rows, excluded from temporal sensitivity split.)*
+
+## Class Imbalance Strategy
+
+All preprocessing and resampling happen inside `sklearn` / `imblearn` pipelines fitted strictly on training / fold-training data:
+
+| Model | Team Member | Imbalance Strategy |
+|---|---|---|
+| DummyClassifier (`strategy="prior"`) | Both | Reference baseline |
+| Logistic Regression | Zeynep Ekinci | `class_weight="balanced"` (`solver="lbfgs"`) |
+| HistGradientBoosting | Zeynep Ekinci | `class_weight="balanced"` |
+| Gaussian Naive Bayes | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
+| AdaBoost | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
+| KNN, Extra Trees, Random Forest, Decision Tree | Şevval Arslan | Separate modeling notebook |
+
+## Common Evaluation Metrics
+
+Positive class = **Charged Off / Default (1)**. All CV comparison tables report strictly:
+- **PR-AUC** (primary metric)
+- **ROC-AUC**
+- **F1-score**
+- **Recall**
+
+Additional metrics (accuracy, balanced accuracy, precision, confusion matrices, Brier score, calibration) are reserved for extended analysis of top models.
 
 ## Project Structure
 
@@ -39,123 +74,61 @@ LendingClub_DataMining/
 │
 ├── data/
 │   ├── raw/
-│   └── processed/
-│       └── lending_club_cleaned.csv.gz
+│   ├── processed/
+│   │   ├── lending_club_cleaned.csv.gz
+│   │   └── lending_club_sampled.csv
+│   ├── split_idx.npz
+│   └── split_idx_temporal.npz
 │
 ├── src/
 │   ├── config.py
 │   ├── data_cleaning.py
 │   ├── feature_engineering.py
 │   ├── preprocess.py
-│   └── evaluation.py
+│   ├── evaluation.py
+│   └── split.py
 │
 ├── notebooks/
 │   └── Zeynep_Ekinci_23040301108_LendingClub_FET445/
 │       ├── 01_data_exploration.ipynb
-│       └── 02_modeling.ipynb
+│       ├── 02_modeling.ipynb
+│       └── 03_final_evaluation.ipynb
 │
 ├── results/
-│   ├── figures/
-│   ├── tables/
-│   └── models/
+│   ├── baseline_before_tuning/
+│   ├── tuning/
+│   └── final_evaluation/
 │
 ├── reports/
 │   └── data_notes.md
 │
+├── create_sample.py
+├── create_split.py
+├── create_temporal_split.py
+├── audit_train_missing.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-## Data Preparation
-
-The following steps have been completed:
-
-1. Explored the original dataset and examined missing values.
-2. Selected loans issued between 2013 and 2015.
-3. Retained resolved loan statuses.
-4. Created a binary target variable.
-5. Removed identifiers, irrelevant columns, highly incomplete variables, and post-origination information that could cause data leakage.
-6. Created date-based features:
-   - `issue_year`
-   - `issue_month`
-   - `credit_history_months`
-7. Split the dataset chronologically into training, validation, and test sets.
-8. Built a preprocessing pipeline for missing-value imputation, categorical encoding, and numerical scaling.
-
-## Data Split
-
-| Dataset | Period | Records |
-|---|---|---:|
-| Training | January 2013 – September 2014 | 289,511 |
-| Validation | October 2014 – December 2014 | 68,396 |
-| Test | January 2015 – December 2015 | 375,546 |
-
-The chronological split simulates predicting future loan outcomes using historical data.
-
-## Overall Target Distribution
-
-| Class | Description | Percentage |
-|---|---|---:|
-| 0 | Fully Paid | 81.19% |
-| 1 | Charged Off / Default | 18.81% |
-
-The target variable is imbalanced. Therefore, model evaluation will consider precision, recall, F1-score, ROC-AUC, and PR-AUC in addition to accuracy.
-
-## Classification Models
-
-Eight classification algorithms will be implemented and compared.
-
-| Team Member | Models |
-|---|---|
-| Zeynep Ekinci | Naive Bayes, AdaBoost, HistGradientBoosting, Logistic Regression |
-| Şevval Arslan | K-Nearest Neighbors (KNN), Extra Trees, Random Forest, Decision Tree |
-
-The models will be evaluated using consistent training, validation, and test datasets.
-
-## Model Evaluation
-
-The evaluation process will include:
-
-- Confusion matrices
-- Accuracy, precision, recall, and F1-score
-- ROC curves and ROC-AUC
-- Precision-Recall curves and PR-AUC
-- Training and validation performance comparison
-- Learning curves
-- Hyperparameter tuning
-- Decision threshold analysis
-
-Model selection and threshold optimization will use training and validation data. The test set will be reserved for final evaluation.
-
-## Technologies
-
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- SciPy
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
-- Git and GitHub
-
 ## Reproducibility
 
-To reproduce the project:
-
-1. Clone the repository.
-2. Install the required dependencies from `requirements.txt`.
-3. Download the original Lending Club dataset from Kaggle.
-4. Place the raw dataset in `data/raw/`.
-5. Run the data cleaning and preprocessing steps.
-6. Run the notebooks in the appropriate order:
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Place `accepted_2007_to_2018Q4.csv.gz` in `data/raw/` (or start from `data/processed/lending_club_cleaned.csv.gz`).
+3. Create sample and splits (already saved locally under `data/`):
+   - `python create_sample.py`
+   - `python create_split.py`
+   - `python create_temporal_split.py`
+4. Optional train-only pre-split audit:
+   - `python audit_train_missing.py`
+5. Run notebooks in order:
    - `01_data_exploration.ipynb`
    - `02_modeling.ipynb`
-7. Compare the classification models using the evaluation metrics.
+   - `03_final_evaluation.ipynb`
 
-The processed dataset is also available in `data/processed/` as a compressed CSV file.
+## Status
 
-## Project Status
-
-**Current stage:** Data preparation and preprocessing completed. Classification model development and evaluation are in progress.
+Code and notebooks have been updated to match the revised 80/10/10 stratified random split, temporal sensitivity protocol, `imbalanced-learn` pipelines, common 4 metrics, Dummy baseline row, and faster `LogisticRegression` solver. Re-run `02_modeling.ipynb` and `03_final_evaluation.ipynb` to regenerate `results/` for the new split (previous chronological-split outputs are backed up in `results_old_split_backup/`).

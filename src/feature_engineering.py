@@ -12,9 +12,9 @@ def transform_features(df):
     """
     df = df.copy()
 
-    issue_date = pd.to_datetime(df["issue_d"], format="%b-%Y", errors="coerce")
+    issue_date = pd.to_datetime(df["issue_d"], errors="coerce")
     earliest_date = pd.to_datetime(df["earliest_cr_line"], format="%b-%Y", errors="coerce")
-
+    
     df["issue_year"] = issue_date.dt.year
     df["issue_month"] = issue_date.dt.month
 
