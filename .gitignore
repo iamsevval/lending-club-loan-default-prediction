@@ -14,6 +14,7 @@ data/raw/*
 # Processed data - upload only the sampled dataset
 data/processed/*.csv
 data/processed/*.csv.gz
+!data/processed/lending_club_sampled.csv.gz
 
 # Results and backups
 results/
