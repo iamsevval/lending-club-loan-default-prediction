@@ -6,8 +6,9 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler, MinMaxScaler
 
 def build_preprocessor(X, scaler="standard", fill_value=None):
     """
-    scaler="standard": Logistic Regression, AdaBoost
+    scaler="standard": Logistic Regression
     scaler="minmax"  : Naive Bayes (negatif değer üretmez)
+    scaler=None      : Ölçekleme yapılmaz (ağaç tabanlı modeller için)
     fill_value=None  : sayısal eksikler medyanla doldurulur
     fill_value=999   : sayısal eksikler sabitle doldurulur (ağaç modelleri denemesi)
     Her iki durumda add_indicator=True.
@@ -15,21 +16,26 @@ def build_preprocessor(X, scaler="standard", fill_value=None):
     numeric_features = X.select_dtypes(include=["number"]).columns.tolist()
     categorical_features = [c for c in X.columns if c not in numeric_features]
 
-    if scaler == "minmax":
-        scaler_step = MinMaxScaler(clip=True)
-    else:
-        scaler_step = StandardScaler(with_mean=False)
-
     if fill_value is None:
         num_imputer = SimpleImputer(strategy="median", add_indicator=True)
     else:
         num_imputer = SimpleImputer(strategy="constant", fill_value=fill_value,
                                     add_indicator=True)
 
-    numeric_pipeline = Pipeline([
-        ("imputer", num_imputer),
-        ("scaler", scaler_step),
-    ])
+    num_steps = [("imputer", num_imputer)]
+    if scaler == "minmax":
+        num_steps.append(("scaler", MinMaxScaler(clip=True)))
+    elif scaler == "standard":
+        num_steps.append(("scaler", StandardScaler(with_mean=False)))
+    elif scaler is None:
+        pass
+    else:
+        raise ValueError(
+            f"Geçersiz scaler seçeneği: {scaler!r}. "
+            "'standard', 'minmax' veya None bekleniyor."
+        )
+
+    numeric_pipeline = Pipeline(num_steps)
 
     categorical_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="most_frequent")),

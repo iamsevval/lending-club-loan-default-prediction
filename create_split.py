@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-DATA_PATH = Path("data/processed/lending_club_sampled.csv")
+DATA_PATH = Path("data/processed/lending_club_sampled.csv.gz")
 OUTPUT_PATH = Path("data/split_idx.npz")
 
 RANDOM_STATE = 42

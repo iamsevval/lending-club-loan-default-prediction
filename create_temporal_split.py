@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA_PATH = Path("data/processed/lending_club_sampled.csv")
+DATA_PATH = Path("data/processed/lending_club_sampled.csv.gz")
 OUTPUT_PATH = Path("data/split_idx_temporal.npz")
 
 print("Örneklem okunuyor...")

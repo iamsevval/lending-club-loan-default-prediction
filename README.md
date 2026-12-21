@@ -11,7 +11,7 @@ Developed as part of the **FET445 Data Mining course**, the project covers data 
 - **Source:** [Lending Club Accepted Loans – Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club)
 - **Original period:** 2007–2018 (2,260,701 rows, 151 columns)
 - **Selected period:** 2013–2015 resolved loans (733,453 rows, 76 columns)
-- **Working sample:** 300,000 rows (`data/processed/lending_club_sampled.csv`, stratified by `issue_year` and `target`, `random_state=42`)
+- **Working sample:** 300,000 rows (`data/processed/lending_club_sampled.csv.gz`, stratified by `issue_year` and `target`, `random_state=42`)
 - **Modeling features:** 71 (after dropping `target`, `issue_year`, `issue_d`, `earliest_cr_line`, `policy_code`, `disbursement_method`, `funded_amnt`, `zip_code`, and adding `issue_month`, `credit_history_months`)
 - **License:** CC0 1.0 Public Domain
 
@@ -76,7 +76,7 @@ LendingClub_DataMining/
 │   ├── raw/
 │   ├── processed/
 │   │   ├── lending_club_cleaned.csv.gz
-│   │   └── lending_club_sampled.csv
+│   │   └── lending_club_sampled.csv.gz
 │   ├── split_idx.npz
 │   └── split_idx_temporal.npz
 │
@@ -86,7 +86,7 @@ LendingClub_DataMining/
 │   ├── feature_engineering.py
 │   ├── preprocess.py
 │   ├── evaluation.py
-│   └── split.py
+│   └── split_legacy.py
 │
 ├── notebooks/
 │   └── Zeynep_Ekinci_23040301108_LendingClub_FET445/

@@ -9,7 +9,19 @@ from src.config import (
 
 
 def create_split_indices(df):
-    """df: transform_features'dan ÖNCE, issue_d ve target sütunlu temiz veri."""
+    """ESKİ (kullanım dışı) zamansal bölme scripti.
+
+    UYARI: Bu fonksiyon ana %80/10/10 katmanlı rastgele bölmenin kaydedildiği
+    SPLIT_IDX_PATH dosyasının üzerine yazacağı için devre dışı bırakılmıştır.
+    Ana bölme için create_split.py, zamansal duyarlılık bölmesi için
+    create_temporal_split.py kullanılmalıdır.
+    """
+    raise RuntimeError(
+        "src/split_legacy.py kullanım dışıdır ve ana split_idx.npz dosyasının "
+        "üzerine yazmasını önlemek için devre dışı bırakılmıştır. "
+        "Ana bölme için create_split.py, zamansal bölme için "
+        "create_temporal_split.py çalıştırın."
+    )
     issue_date = pd.to_datetime(df["issue_d"], format="%b-%Y")
     target = df["target"].to_numpy()
 

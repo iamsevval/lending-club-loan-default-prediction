@@ -50,7 +50,7 @@ TARGET_MAPPING = {
 
 # Temizlenmiş ve örneklenmiş veri dosyaları
 PROCESSED_DATA_PATH = PROCESSED_DIR / "lending_club_cleaned.csv.gz"
-SAMPLED_DATA_PATH = PROCESSED_DIR / "lending_club_sampled.csv"
+SAMPLED_DATA_PATH = PROCESSED_DIR / "lending_club_sampled.csv.gz"
 
 # Ana bölme (%80/10/10 katmanlı rastgele bölme - 300.000 örneklem)
 SAMPLE_SIZE = 300_000
@@ -60,10 +60,17 @@ SPLIT_IDX_PATH = DATA_DIR / "split_idx.npz"
 # Zamansal duyarlılık analizi bölmesi (2013-Eylül 2014 train -> 2015 test)
 TEMPORAL_SPLIT_IDX_PATH = DATA_DIR / "split_idx_temporal.npz"
 
-# Eski zamansal bölme ayarları (src/split.py geriye dönük uyumluluğu için korunuyor)
+# Eski zamansal bölme ayarları (src/split_legacy.py geriye dönük uyumluluğu için korunuyor)
 VAL_START = "2014-10-01"
 TEST_START = "2015-01-01"
 TRAIN_SAMPLE_SIZE = 150_000
+
+# Maliyet duyarlı eşik analizi katsayıları (senaryo varsayımı; tüm ekip aynı oranları kullanır)
+COST_FN = 5
+COST_FP = 1
+COST_SENSITIVITY_RATIOS = ((3, 1), (5, 1), (10, 1))  # (COST_FN, COST_FP) duyarlılık analizi
+THRESHOLD_STEP = 0.01
+THRESHOLDS_PATH = RESULTS_DIR / "thresholds.json"
 
 # Ortak birincil ve ikincil değerlendirme ölçütleri (pozitif sınıf = Charged Off / 1)
 CORE_METRICS = ("pr_auc", "roc_auc", "f1", "recall")

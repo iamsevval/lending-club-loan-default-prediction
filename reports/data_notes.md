@@ -3,7 +3,7 @@
 ## Örneklem ve Bölmeler
 - **Ham veri:** `data/raw/accepted_2007_to_2018Q4.csv.gz` (2.260.701 satır, 151 sütun)
 - **Temizlenmiş veri (2013–2015, sonuçlanmış krediler):** `data/processed/lending_club_cleaned.csv.gz` (733.453 satır, 76 sütun; 75 özellik + `target`)
-- **Örneklem:** `data/processed/lending_club_sampled.csv` (300.000 satır, 76 sütun; yıl ve hedefe göre katmanlı örnekleme, `random_state=42`, genel temerrüt oranı `%18.81`)
+- **Örneklem:** `data/processed/lending_club_sampled.csv.gz` (300.000 satır, 76 sütun; yıl ve hedefe göre katmanlı örnekleme, `random_state=42`, genel temerrüt oranı `%18.81`)
 - **Ana bölme (`data/split_idx.npz` — %80/10/10 katmanlı rastgele, `issue_year + target` tabakalı, `seed=42`):**
   - `train_idx`: 240.000 satır (temerrüt oranı: `%18.81`)
   - `val_idx`: 30.000 satır (temerrüt oranı: `%18.81`)
@@ -35,7 +35,7 @@ Doğrulama scripti: `audit_train_missing.py`
 - `policy_code`: tek değerli (`nunique=1`).
 - `disbursement_method`: tek değerli (`nunique=1`).
 - `funded_amnt`: `loan_amnt` ile korelasyon `0.9999996` (tekrarlı bilgi).
-- `zip_code`: yüksek kardinalite (`nunique=887` train'de) ve olası coğrafi/demografik vekil.
+- `zip_code`: yüksek kardinalite (temizlenmiş 733.453 satırda 928, 300.000 örneklemde 891, eğitim kümesinde `nunique=887`) ve olası coğrafi/demografik vekil.
 - `issue_year`: model girdisinden çıkarıldı (özellikle zamansal analizde görülmemiş yıl değeri oluşmaması için).
 - Toplam modelleme özniteliği sayısı: **71** (`issue_month` ve `credit_history_months` dahil).
 

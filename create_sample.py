@@ -7,7 +7,7 @@ import pandas as pd
 DATA_PATH = Path("data/processed/lending_club_cleaned.csv.gz")
 if not DATA_PATH.exists():
     DATA_PATH = Path("data/processed/lending_club_cleaned.csv")
-OUTPUT_PATH = Path("data/processed/lending_club_sampled.csv")
+OUTPUT_PATH = Path("data/processed/lending_club_sampled.csv.gz")
 
 # Sabitler
 SAMPLE_SIZE = 300_000
@@ -71,7 +71,7 @@ sampled = sampled.drop(columns=["issue_year"])
 
 # Kaydet
 OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-sampled.to_csv(OUTPUT_PATH, index=False)
+sampled.to_csv(OUTPUT_PATH, index=False, compression="gzip")
 
 print("\nÖrneklem başarıyla oluşturuldu.")
 print("Örneklem boyutu:", sampled.shape)
