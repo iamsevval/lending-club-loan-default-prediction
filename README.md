@@ -55,7 +55,8 @@ All preprocessing and resampling happen inside `sklearn` / `imblearn` pipelines 
 | HistGradientBoosting | Zeynep Ekinci | `class_weight="balanced"` |
 | Gaussian Naive Bayes | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
 | AdaBoost | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
-| KNN, Extra Trees, Random Forest, Decision Tree | Şevval Arslan | Separate modeling notebook |
+| Decision Tree, Random Forest, Extra Trees | Şevval Arslan | `class_weight="balanced"` / `"balanced_subsample"` |
+| KNN (50k subset) | Şevval Arslan | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
 
 ## Common Evaluation Metrics
 
@@ -86,13 +87,17 @@ LendingClub_DataMining/
 │   ├── feature_engineering.py
 │   ├── preprocess.py
 │   ├── evaluation.py
-│   └── split_legacy.py
+│   ├── split_legacy.py
+│   └── sevval_pipelines.py
 │
 ├── notebooks/
-│   └── Zeynep_Ekinci_23040301108_LendingClub_FET445/
-│       ├── 01_data_exploration.ipynb
-│       ├── 02_modeling.ipynb
-│       └── 03_final_evaluation.ipynb
+│   ├── Zeynep_Ekinci_23040301108_LendingClub_FET445/
+│   │   ├── 01_data_exploration.ipynb
+│   │   ├── 02_modeling.ipynb
+│   │   └── 03_final_evaluation.ipynb
+│   └── SevvalArslan_22040301030_LendingClub_FET445/
+│       ├── SevvalArslan_22040301030_LendingClub_FET445_1.ipynb
+│       └── SevvalArslan_22040301030_LendingClub_FET445_2.ipynb
 │
 ├── results/
 │   ├── baseline_before_tuning/
@@ -117,7 +122,7 @@ LendingClub_DataMining/
    ```bash
    pip install -r requirements.txt
    ```
-2. Place `accepted_2007_to_2018Q4.csv.gz` in `data/raw/` (or start from `data/processed/lending_club_cleaned.csv.gz`).
+2. Place `accepted_2007_to_2018Q4.csv.gz` in `data/raw/` (or start from `data/processed/lending_club_sampled.csv.gz`).
 3. Create sample and splits (already saved locally under `data/`):
    - `python create_sample.py`
    - `python create_split.py`
@@ -125,10 +130,15 @@ LendingClub_DataMining/
 4. Optional train-only pre-split audit:
    - `python audit_train_missing.py`
 5. Run notebooks in order:
-   - `01_data_exploration.ipynb`
-   - `02_modeling.ipynb`
-   - `03_final_evaluation.ipynb`
+   - Zeynep's notebooks:
+     - `01_data_exploration.ipynb`
+     - `02_modeling.ipynb`
+     - `03_final_evaluation.ipynb`
+   - Şevval's notebooks:
+     1. `SevvalArslan_22040301030_LendingClub_FET445_1.ipynb` (EDA and data leakage audit)
+     2. `SevvalArslan_22040301030_LendingClub_FET445_2.ipynb` (Modeling, curves, threshold/cost analysis, final evaluation, and temporal sensitivity)
+        - Note: `RUN_SEARCH = False` loads precomputed outputs/predictions; set `RUN_SEARCH = True` to re-run `RandomizedSearchCV` from scratch.
 
 ## Status
 
-Code and notebooks have been updated to match the revised 80/10/10 stratified random split, temporal sensitivity protocol, `imbalanced-learn` pipelines, common 4 metrics, Dummy baseline row, and faster `LogisticRegression` solver. Re-run `02_modeling.ipynb` and `03_final_evaluation.ipynb` to regenerate `results/` for the new split (previous chronological-split outputs are backed up in `results_old_split_backup/`).
+Code and notebooks for both team members have been updated and executed on the revised 80/10/10 stratified random split (`300k` sample), temporal sensitivity protocol (`split_idx_temporal.npz`), `imbalanced-learn` pipelines, common 4 metrics, dual OOF thresholds (`f1_opt` and `cost_opt` at `COST_FN=5, COST_FP=1`), and Dummy baseline row.
