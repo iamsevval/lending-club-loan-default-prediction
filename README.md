@@ -50,7 +50,7 @@ All preprocessing and resampling happen inside `sklearn` / `imblearn` pipelines 
 
 | Model | Team Member | Imbalance Strategy |
 |---|---|---|
-| DummyClassifier (`strategy="prior"`) | Both | Reference baseline |
+| DummyClassifier (`strategy="prior"` / `"most_frequent"`) | Both | Reference baseline |
 | Logistic Regression | Zeynep Ekinci | `class_weight="balanced"` (`solver="lbfgs"`) |
 | HistGradientBoosting | Zeynep Ekinci | `class_weight="balanced"` |
 | Gaussian Naive Bayes | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
@@ -88,7 +88,7 @@ LendingClub_DataMining/
 │   ├── preprocess.py
 │   ├── evaluation.py
 │   ├── split_legacy.py
-│   └── sevval_pipelines.py
+│   └── modeling_pipelines.py
 │
 ├── notebooks/
 │   ├── Zeynep_Ekinci_23040301108_LendingClub_FET445/
