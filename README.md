@@ -51,7 +51,7 @@ All preprocessing and resampling happen inside `sklearn` / `imblearn` pipelines 
 | Model | Team Member | Imbalance Strategy |
 |---|---|---|
 | DummyClassifier (`strategy="prior"` / `"most_frequent"`) | Both | Reference baseline |
-| Logistic Regression | Zeynep Ekinci | `class_weight="balanced"` (`solver="lbfgs"`) |
+| Logistic Regression | Zeynep Ekinci | `class_weight="balanced"` (`solver="newton-cholesky"`) |
 | HistGradientBoosting | Zeynep Ekinci | `class_weight="balanced"` |
 | Gaussian Naive Bayes | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
 | AdaBoost | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
@@ -110,7 +110,6 @@ LendingClub_DataMining/
 ├── create_sample.py
 ├── create_split.py
 ├── create_temporal_split.py
-├── audit_train_missing.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -127,9 +126,7 @@ LendingClub_DataMining/
    - `python create_sample.py`
    - `python create_split.py`
    - `python create_temporal_split.py`
-4. Optional train-only pre-split audit:
-   - `python audit_train_missing.py`
-5. Run notebooks in order:
+4. Run notebooks in order:
    - Zeynep's notebooks:
      - `01_data_exploration.ipynb`
      - `02_modeling.ipynb`
