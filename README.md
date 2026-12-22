@@ -12,7 +12,7 @@ Developed as part of the **FET445 Data Mining course**, the project covers data 
 - **Original period:** 2007–2018 (2,260,701 rows, 151 columns)
 - **Selected period:** 2013–2015 resolved loans (733,453 rows, 76 columns)
 - **Working sample:** 300,000 rows (`data/processed/lending_club_sampled.csv.gz`, stratified by `issue_year` and `target`, `random_state=42`)
-- **Modeling features:** 71 (after dropping `target`, `issue_year`, `issue_d`, `earliest_cr_line`, `policy_code`, `disbursement_method`, `funded_amnt`, `zip_code`, and adding `issue_month`, `credit_history_months`)
+- **Modeling features:** 72 raw features (after dropping `target`, `issue_year`, `issue_d`, `earliest_cr_line`, `policy_code`, `disbursement_method`, `funded_amnt`, `zip_code`, and adding `issue_month`, `credit_history_months`, and `loan_to_income` via shared `src/modeling_pipelines.prepare_features`) -> **198 encoded features** (`EMP_LENGTH_ORDER` ordinal encoding for `emp_length`, `OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=50)` for other categoricals, median imputation with `add_indicator=True` for numerics)
 - **License:** CC0 1.0 Public Domain
 
 ## Target Variable
@@ -91,10 +91,10 @@ LendingClub_DataMining/
 │   └── modeling_pipelines.py
 │
 ├── notebooks/
-│   ├── Zeynep_Ekinci_23040301108_LendingClub_FET445/
-│   │   ├── 01_data_exploration.ipynb
-│   │   ├── 02_modeling.ipynb
-│   │   └── 03_final_evaluation.ipynb
+│   ├── ZeynepEkinci_23040301108_LendingClub_FET445/
+│   │   ├── ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb
+│   │   ├── ZeynepEkinci_23040301108_LendingClub_FET445_2.ipynb
+│   │   └── ZeynepEkinci_23040301108_LendingClub_FET445_3.ipynb
 │   └── SevvalArslan_22040301030_LendingClub_FET445/
 │       ├── SevvalArslan_22040301030_LendingClub_FET445_1.ipynb
 │       └── SevvalArslan_22040301030_LendingClub_FET445_2.ipynb
@@ -128,9 +128,9 @@ LendingClub_DataMining/
    - `python create_temporal_split.py`
 4. Run notebooks in order:
    - Zeynep's notebooks:
-     - `01_data_exploration.ipynb`
-     - `02_modeling.ipynb`
-     - `03_final_evaluation.ipynb`
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb` (Data exploration and schema audit)
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_2.ipynb` (Modeling, aligned preprocessing, `SelectKBest(f_classif)` filter selection, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds)
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_3.ipynb` (Final Train+Val 270k refit test evaluation, cost sensitivity, and temporal sensitivity)
    - Şevval's notebooks:
      1. `SevvalArslan_22040301030_LendingClub_FET445_1.ipynb` (EDA and data leakage audit)
      2. `SevvalArslan_22040301030_LendingClub_FET445_2.ipynb` (Modeling, curves, threshold/cost analysis, final evaluation, and temporal sensitivity)

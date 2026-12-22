@@ -25,7 +25,7 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 NOTEBOOK_DIR = (
     PROJECT_ROOT
     / "notebooks"
-    / "Zeynep_Ekinci_23040301108_LendingClub_FET445"
+    / "ZeynepEkinci_23040301108_LendingClub_FET445"
 )
 
 # Genel ayarlar

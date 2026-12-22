@@ -163,10 +163,10 @@ def evaluate_core_metrics(name, y_true, y_proba, threshold=0.5):
     }
 
 
-def create_oof_predictions(model_or_factory, X, y, cv, threshold=0.5, show_progress=True):
+def create_oof_predictions(model_or_factory, X, y, cv, threshold=0.5, show_progress=True, return_train_score=True):
     """
-    5-Fold OOF tahminleri, fold bazlı ortak 4 ölçütü (PR-AUC, ROC-AUC, F1, recall)
-    ve eğitim süresini hesaplar.
+    5-Fold OOF tahminleri, fold bazlı ortak 4 ölçütü (PR-AUC, ROC-AUC, F1, recall),
+    eğitim PR-AUC / overfit farkını (train_pr_auc - cv_pr_auc) ve eğitim süresini hesaplar.
     model_or_factory: çağrılabilir factory() veya her fold'da klonlanan bir estimator/Pipeline.
     """
     from sklearn.base import clone
@@ -174,6 +174,7 @@ def create_oof_predictions(model_or_factory, X, y, cv, threshold=0.5, show_progr
     oof_proba = np.zeros(len(y), dtype=float)
     fold_metrics = []
     fold_times = []
+    train_pr_aucs = []
 
     for fold, (train_idx, valid_idx) in enumerate(cv.split(X, y), start=1):
         X_fold_train = X.iloc[train_idx]
@@ -192,13 +193,19 @@ def create_oof_predictions(model_or_factory, X, y, cv, threshold=0.5, show_progr
         oof_proba[valid_idx] = valid_proba
 
         fm = evaluate_core_metrics(f"fold_{fold}", y_fold_valid, valid_proba, threshold=threshold)
+        if return_train_score:
+            train_proba = estimator.predict_proba(X_fold_train)[:, 1]
+            tr_pr = float(average_precision_score(y_fold_train, train_proba))
+            train_pr_aucs.append(tr_pr)
+            fm["train_pr_auc"] = tr_pr
         fold_metrics.append(fm)
 
         if show_progress:
+            extra = f" | Train PR-AUC: {fm['train_pr_auc']:.4f}" if return_train_score else ""
             print(
                 f"  Fold {fold}/{cv.get_n_splits()} | "
                 f"PR-AUC: {fm['pr_auc']:.4f} | ROC-AUC: {fm['roc_auc']:.4f} | "
-                f"F1: {fm['f1']:.4f} | Recall: {fm['recall']:.4f} | "
+                f"F1: {fm['f1']:.4f} | Recall: {fm['recall']:.4f}{extra} | "
                 f"Süre: {fit_time:.1f} sn"
             )
 
@@ -213,6 +220,11 @@ def create_oof_predictions(model_or_factory, X, y, cv, threshold=0.5, show_progr
     for metric in CORE_METRICS:
         summary[f"{metric}_mean"] = float(fold_df[metric].mean())
         summary[f"{metric}_std"] = float(fold_df[metric].std(ddof=1))
+
+    if return_train_score and train_pr_aucs:
+        summary["train_pr_auc_mean"] = float(np.mean(train_pr_aucs))
+        summary["train_pr_auc_std"] = float(np.std(train_pr_aucs, ddof=1))
+        summary["overfit_gap"] = float(summary["train_pr_auc_mean"] - summary["pr_auc_mean"])
 
     return summary
 

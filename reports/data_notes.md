@@ -31,23 +31,27 @@ Doğrulama scripti: `audit_train_missing.py`
 - Tamamı eksik ortak başvuru sütunları: `annual_inc_joint`, `dti_joint`, `verification_status_joint`, `revol_bal_joint`, `sec_app_*`
 - `pymnt_plan`, `funded_amnt_inv`: alan bilgisi / tekrarlı bilgi.
 
-### 3. `transform_features` içindeki ek çıkarımlar (yeni train'de doğrulandı)
+### 3. `transform_features` ve ortak `prepare_features` (hizalanmış)
 - `policy_code`: tek değerli (`nunique=1`).
 - `disbursement_method`: tek değerli (`nunique=1`).
 - `funded_amnt`: `loan_amnt` ile korelasyon `0.9999996` (tekrarlı bilgi).
 - `zip_code`: yüksek kardinalite (temizlenmiş 733.453 satırda 928, 300.000 örneklemde 891, eğitim kümesinde `nunique=887`) ve olası coğrafi/demografik vekil.
 - `issue_year`: model girdisinden çıkarıldı (özellikle zamansal analizde görülmemiş yıl değeri oluşmaması için).
-- Toplam modelleme özniteliği sayısı: **71** (`issue_month` ve `credit_history_months` dahil).
+- `loan_to_income = loan_amnt / annual_inc` (`annual_inc == 0` -> `NaN`) ortak `src/modeling_pipelines.prepare_features()` ile eklendi.
+- Toplam ham modelleme özniteliği sayısı: **72** (`issue_month`, `credit_history_months` ve `loan_to_income` dahil).
 
-### 4. `mths_since_*` ve seyrek kategoriler
+### 4. `mths_since_*`, sıralı `emp_length` ve seyrek kategoriler
 - Tutulan `mths_since_*` sütunlarının yeni train eksiklik oranları:
   - `mths_since_last_record`: `%82.98`
   - `mths_since_recent_bc_dlq`: `%74.54`
   - `mths_since_last_major_derog`: `%72.44`
   - `mths_since_recent_revol_delinq`: `%65.03`
   - `mths_since_last_delinq`: `%50.08`
-  - Anlam: NaN çoğunlukla "olay hiç yaşanmadı" demektir; sütunlar tutuldu ve `SimpleImputer(..., add_indicator=True)` ile eksiklik göstergesi eklendi (HGB eksik değerleri doğal olarak işler).
-- Seyrek kategoriler (<20 kayıt, train'de): `home_ownership` (`ANY: 1`), `addr_state` (`IA: 1`). Bölme öncesi birleştirme yapılmadı; tüm gruplama yalnızca eğitim / fold-eğitim kümesinde `OneHotEncoder(min_frequency=20, handle_unknown="ignore")` ile yapılır.
+  - Anlam: NaN çoğunlukla "olay hiç yaşanmadı" demektir; sütunlar tutuldu ve `SimpleImputer(..., add_indicator=True)` ile eksiklik göstergesi eklendi.
+- `emp_length`: ortak `EMP_LENGTH_ORDER` ile `OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)` kullanılarak sıralı kodlanır.
+- Diğer kategorik değişkenler: tüm ekipte birebir aynı olacak şekilde `OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=50)` kullanılır.
+- Ön işleme sonrası toplam kodlanmış öznitelik sayısı: **198** (sayısal eksiklik göstergeleri dahil; `loan_to_income` için train'de 1 eksik değer bulunduğundan gösterge sütunu üretilir).
+- Öznitelik seçimi yöntemleri: Şevval Arslan gömülü (`SelectFromModel(RandomForestClassifier)`), Zeynep Ekinci filtre tabanlı (`SelectKBest(f_classif)`).
 
 ## Sınıf Dengesizliği ve Ortak Ölçütler
 - `LogisticRegression` ve `HistGradientBoostingClassifier`: `class_weight="balanced"`.
