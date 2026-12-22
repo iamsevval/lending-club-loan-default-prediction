@@ -55,7 +55,9 @@ All preprocessing and resampling happen inside `sklearn` / `imblearn` pipelines 
 | HistGradientBoosting | Zeynep Ekinci | `class_weight="balanced"` |
 | Gaussian Naive Bayes | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
 | AdaBoost | Zeynep Ekinci | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
-| Decision Tree, Random Forest, Extra Trees | Şevval Arslan | `class_weight="balanced"` / `"balanced_subsample"` |
+| Decision Tree | Şevval Arslan | `class_weight="balanced"` |
+| Random Forest | Şevval Arslan | `class_weight="balanced_subsample"` |
+| Extra Trees | Şevval Arslan | `class_weight="balanced_subsample"` |
 | KNN (50k subset) | Şevval Arslan | `RandomUnderSampler` inside `imblearn.pipeline.Pipeline` |
 
 ## Common Evaluation Metrics
@@ -132,8 +134,8 @@ LendingClub_DataMining/
      - `ZeynepEkinci_23040301108_LendingClub_FET445_2.ipynb` (Modeling, aligned preprocessing, `SelectKBest(f_classif)` filter selection, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds)
      - `ZeynepEkinci_23040301108_LendingClub_FET445_3.ipynb` (Final Train+Val 270k refit test evaluation, cost sensitivity, and temporal sensitivity)
    - Şevval's notebooks:
-     1. `SevvalArslan_22040301030_LendingClub_FET445_1.ipynb` (EDA and data leakage audit)
-     2. `SevvalArslan_22040301030_LendingClub_FET445_2.ipynb` (Modeling, curves, threshold/cost analysis, final evaluation, and temporal sensitivity)
+     1. `SevvalArslan_22040301030_LendingClub_FET445_1.ipynb` (Train-only 240k EDA, single-feature AUC & missingness-target leakage audit, correlation & distribution analysis)
+     2. `SevvalArslan_22040301030_LendingClub_FET445_2.ipynb` (Shared preprocessing via `src/modeling_pipelines.py`, `SelectFromModel` embedded feature selection + 10-fold stability test, `999` missingness experiment, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds & cost sensitivity, Train+Val 270k refit test evaluation, 1,000 bootstrap CIs, permutation importance, typical errors, income/state fairness, and temporal sensitivity)
         - Note: `RUN_SEARCH = False` loads precomputed outputs/predictions; set `RUN_SEARCH = True` to re-run `RandomizedSearchCV` from scratch.
 
 ## Status
