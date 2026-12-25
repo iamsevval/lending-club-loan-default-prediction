@@ -18,6 +18,7 @@ data/processed/*.csv.gz
 # Results and backups
 results/
 results_old_split_backup/
+results_backup/
 
 # Large files - allow required split files
 *.npz

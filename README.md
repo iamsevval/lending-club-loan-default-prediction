@@ -123,16 +123,16 @@ LendingClub_DataMining/
    ```bash
    pip install -r requirements.txt
    ```
-2. Place `accepted_2007_to_2018Q4.csv.gz` in `data/raw/` (or start from `data/processed/lending_club_sampled.csv.gz`).
+2. Download the raw dataset (`accepted_2007_to_2018Q4.csv.gz`) from [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) and place it in `data/raw/`. **Notebook 1 (`ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb`) requires this raw file.** Notebooks 2 and 3 can run directly from the committed sample `data/processed/lending_club_sampled.csv.gz`.
 3. Create sample and splits (already saved locally under `data/`):
    - `python create_sample.py`
    - `python create_split.py`
    - `python create_temporal_split.py`
 4. Run notebooks in order:
    - Zeynep's notebooks:
-     - `ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb` (Data exploration and schema audit)
-     - `ZeynepEkinci_23040301108_LendingClub_FET445_2.ipynb` (Modeling, aligned preprocessing, `SelectKBest(f_classif)` filter selection, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds)
-     - `ZeynepEkinci_23040301108_LendingClub_FET445_3.ipynb` (Final Train+Val 270k refit test evaluation, cost sensitivity, and temporal sensitivity)
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb` (Data exploration and schema audit — **requires** `data/raw/accepted_2007_to_2018Q4.csv.gz` from Kaggle)
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_2.ipynb` (Modeling, aligned preprocessing, `SelectKBest(f_classif)` filter selection, full list of selected features, `GridSearchCV` tuning, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds; creates missing `results/` folders/files automatically, with `RUN_TUNING` and `RUN_TRAINING` flags to force re-runs)
+     - `ZeynepEkinci_23040301108_LendingClub_FET445_3.ipynb` (Final Train+Val 270k refit test evaluation, cost sensitivity, temporal sensitivity, validation-set HGB permutation importance, and closing summary table; creates missing `results/final_evaluation/` files automatically, with `RUN_EVAL` and `RUN_PERM_IMPORTANCE` flags to force re-runs)
    - Şevval's notebooks:
      1. `SevvalArslan_22040301030_LendingClub_FET445_1.ipynb` (Train-only 240k EDA, single-feature AUC & missingness-target leakage audit, correlation & distribution analysis)
      2. `SevvalArslan_22040301030_LendingClub_FET445_2.ipynb` (Shared preprocessing via `src/modeling_pipelines.py`, `SelectFromModel` embedded feature selection + 10-fold stability test, `999` missingness experiment, 5-fold CV with `train_pr_auc − cv_pr_auc` overfit gap, dual OOF thresholds & cost sensitivity, Train+Val 270k refit test evaluation, 1,000 bootstrap CIs, permutation importance, typical errors, income/state fairness, and temporal sensitivity)
