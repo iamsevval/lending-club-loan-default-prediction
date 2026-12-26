@@ -123,8 +123,8 @@ LendingClub_DataMining/
    ```bash
    pip install -r requirements.txt
    ```
-2. Download the raw dataset (`accepted_2007_to_2018Q4.csv.gz`) from [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) and place it in `data/raw/`. **Notebook 1 (`ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb`) requires this raw file.** Notebooks 2 and 3 can run directly from the committed sample `data/processed/lending_club_sampled.csv.gz`.
-3. Create sample and splits (already saved locally under `data/`):
+2. Download the raw dataset (`accepted_2007_to_2018Q4.csv.gz`) from [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) and place it in `data/raw/`. **Notebook 1 (`ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb`) requires this raw file** and produces `data/processed/lending_club_cleaned.csv.gz`. All modeling/EDA notebooks (`Sevval_1/2`, `Zeynep_2/3`) can run directly from the committed sample `data/processed/lending_club_sampled.csv.gz` and split files `data/split_idx*.npz`.
+3. *(Optional — only if rebuilding from raw after running `ZeynepEkinci_23040301108_LendingClub_FET445_1.ipynb`)* Recreate the sample and splits (already saved in `data/`):
    - `python create_sample.py`
    - `python create_split.py`
    - `python create_temporal_split.py`
