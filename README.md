@@ -8,7 +8,7 @@ Developed as part of the **FET445 Data Mining course**, the project covers data 
 
 - **Presentation Video (YouTube):** [Watch on YouTube](https://youtu.be/BmeojmK_PKM?si=-wUD0nG68RG-0C2v)
 - **Final Report:** `reports/LendingClub_Report.pdf`
-- **Presentation Slides:** `reports/LendingClub_Presentation.pdf`
+- **Presentation Slides:** `reports/LendingClub_Presentation.pptx`
 
 ## Dataset
 
@@ -112,7 +112,7 @@ LendingClub_DataMining/
 │
 ├── reports/
 │   ├── LendingClub_Report.pdf
-│   ├── LendingClub_Presentation.pdf
+│   ├── LendingClub_Presentation.pptx
 │   ├── LendingClub_Presentation.mp4
 │   └── data_notes.md
 │
