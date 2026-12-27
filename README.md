@@ -6,6 +6,10 @@ This project aims to predict whether a Lending Club loan will be fully repaid or
 
 Developed as part of the **FET445 Data Mining course**, the project covers data exploration, leakage-free data cleaning, feature engineering, imbalanced classification, hyperparameter tuning, final test evaluation, and a temporal sensitivity analysis.
 
+- **Presentation Video (YouTube):** [Watch on YouTube](https://youtu.be/BmeojmK_PKM?si=-wUD0nG68RG-0C2v)
+- **Final Report:** `reports/LendingClub_Report.pdf`
+- **Presentation Slides:** `reports/LendingClub_Presentation.pdf`
+
 ## Dataset
 
 - **Source:** [Lending Club Accepted Loans – Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club)
@@ -107,6 +111,9 @@ LendingClub_DataMining/
 │   └── final_evaluation/
 │
 ├── reports/
+│   ├── LendingClub_Report.pdf
+│   ├── LendingClub_Presentation.pdf
+│   ├── LendingClub_Presentation.mp4
 │   └── data_notes.md
 │
 ├── create_sample.py
